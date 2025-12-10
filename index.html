@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BBQ Beginner's Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #2c1810 0%, #4a2c1a 100%);
+            color: #f5e6d3;
+            padding: 1%;
+            min-height: 100vh;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #8b4513 0%, #d2691e 100%);
+            padding: 1%;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 1%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 2px solid #cd853f;
+        }
+
+        .app-header h1 {
+            font-size: 1.3em;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .flame-icon {
+            font-size: 1.5em;
+            margin: 0 5px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 1%;
+            margin-bottom: 1%;
+            overflow-x: auto;
+            padding: 1%;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 8px;
+            background: #8b4513;
+            border: none;
+            color: #fff;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85em;
+            min-width: 80px;
+        }
+
+        .nav-tab:hover {
+            background: #d2691e;
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: #cd853f;
+            box-shadow: 0 0 10px rgba(205, 133, 63, 0.5);
+        }
+
+        .content-section {
+            display: none;
+            background: rgba(139, 69, 19, 0.3);
+            border-radius: 8px;
+            padding: 1%;
+            backdrop-filter: blur(10px);
+            border: 1px solid #8b4513;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(74, 44, 26, 0.8);
+            border-radius: 8px;
+            padding: 1%;
+            margin-bottom: 1%;
+            border-left: 4px solid #d2691e;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #ffa500;
+            font-size: 1.1em;
+            margin-bottom: 1%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card h3 {
+            color: #ffb84d;
+            font-size: 0.95em;
+            margin: 1% 0;
+        }
+
+        .card p, .card li {
+            line-height: 1.5;
+            margin-bottom: 1%;
+            font-size: 0.9em;
+        }
+
+        ul, ol {
+            margin-left: 4%;
+            margin-top: 1%;
+        }
+
+        li {
+            margin-bottom: 1%;
+        }
+
+        .tip-box {
+            background: rgba(255, 165, 0, 0.15);
+            border-left: 4px solid #ffa500;
+            padding: 1%;
+            margin: 1% 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background: rgba(255, 69, 0, 0.15);
+            border-left: 4px solid #ff4500;
+            padding: 1%;
+            margin: 1% 0;
+            border-radius: 4px;
+        }
+
+        .temp-guide {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1%;
+            margin: 1% 0;
+        }
+
+        .temp-item {
+            background: rgba(139, 69, 19, 0.5);
+            padding: 1%;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .temp-value {
+            font-size: 1.2em;
+            color: #ffa500;
+            font-weight: bold;
+        }
+
+        .checklist {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .checklist li:before {
+            content: "🔥 ";
+            margin-right: 5px;
+        }
+
+        .recipe-card {
+            background: rgba(139, 69, 19, 0.6);
+            border-radius: 8px;
+            padding: 1%;
+            margin-bottom: 1%;
+            border: 2px solid #8b4513;
+        }
+
+        .recipe-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1%;
+        }
+
+        .difficulty {
+            background: #228b22;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+
+        .difficulty.medium {
+            background: #ffa500;
+        }
+
+        .difficulty.hard {
+            background: #ff4500;
+        }
+
+        @media (max-width: 600px) {
+            .temp-guide {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <h1><span class="flame-icon">🔥</span>BBQ Beginner's Guide<span class="flame-icon">🔥</span></h1>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showSection('basics')">Basics</button>
+        <button class="nav-tab" onclick="showSection('equipment')">Equipment</button>
+        <button class="nav-tab" onclick="showSection('techniques')">Techniques</button>
+        <button class="nav-tab" onclick="showSection('recipes')">Recipes</button>
+        <button class="nav-tab" onclick="showSection('temps')">Temps</button>
+        <button class="nav-tab" onclick="showSection('tips')">Tips</button>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected section
+            const selectedSection = document.getElementById(sectionId);
+            if (selectedSection) {
+                selectedSection.classList.add('active');
+            }
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+    </script>
+
+    <div id="basics" class="content-section active">
+        <div class="card">
+            <h2>🍖 Getting Started with BBQ</h2>
+            <p>Barbecuing is the art of cooking food slowly over indirect heat, typically using wood smoke for flavor. It's different from grilling, which uses direct high heat.</p>
+            
+            <h3>BBQ vs Grilling</h3>
+            <ul>
+                <li><strong>Barbecue:</strong> Low and slow (107-135°C), 2-18 hours, indirect heat, wood smoke</li>
+                <li><strong>Grilling:</strong> Hot and fast (204-260°C), minutes to 1 hour, direct heat</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🔥 Types of BBQ</h2>
+            <h3>Charcoal BBQ</h3>
+            <p>Traditional method using charcoal briquettes or lump charcoal. Provides authentic smoky flavor and high heat capability.</p>
+            
+            <h3>Gas BBQ</h3>
+            <p>Uses propane or natural gas. Easy to control temperature, quick to start, less smoke flavor but more convenient.</p>
+            
+            <h3>Smoker</h3>
+            <p>Dedicated for low and slow cooking with heavy smoke. Best for ribs, brisket, and pulled pork.</p>
+            
+            <h3>Electric Smoker</h3>
+            <p>Set-it-and-forget-it option with digital controls. Great for beginners but less traditional flavor.</p>
+        </div>
+
+        <div class="card">
+            <h2>📋 Before Your First Cook</h2>
+            <ul class="checklist">
+                <li>Read your BBQ manual completely</li>
+                <li>Season your grill grates with oil</li>
+                <li>Do a test run without food</li>
+                <li>Learn your grill's hot and cold spots</li>
+                <li>Stock up on fuel and wood chips</li>
+                <li>Get a good meat thermometer</li>
+                <li>Plan for 1.5x the cooking time you expect</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="equipment" class="content-section">
+        <div class="card">
+            <h2>🛠️ Essential Equipment</h2>
+            
+            <h3>Must-Have Tools</h3>
+            <ul>
+                <li><strong>Instant-Read Thermometer:</strong> Most important tool. Don't cook without one!</li>
+                <li><strong>Long-Handled Tongs:</strong> 12-16 inches, spring-loaded</li>
+                <li><strong>Grill Brush:</strong> Wire or bristle-free for cleaning grates</li>
+                <li><strong>Chimney Starter:</strong> For charcoal BBQs, skip the lighter fluid</li>
+                <li><strong>Heat-Resistant Gloves:</strong> Protect your hands when handling hot items</li>
+                <li><strong>Basting Brush:</strong> Silicone brushes work best</li>
+                <li><strong>Drip Pan:</strong> Aluminum pans for catching drippings</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🌡️ Temperature Tools</h2>
+            <ul>
+                <li><strong>Instant-Read Thermometer:</strong> Check meat doneness ($20-40)</li>
+                <li><strong>Leave-In Probe:</strong> Monitor meat without opening lid ($30-60)</li>
+                <li><strong>Grill Thermometer:</strong> Track cooking chamber temp ($15-100)</li>
+                <li><strong>Infrared Thermometer:</strong> Check grate surface temp ($20-50)</li>
+            </ul>
+            
+            <div class="tip-box">
+                <strong>💡 Pro Tip:</strong> Never trust built-in grill thermometers. They're often 50°F off! Invest in quality thermometers.
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🪵 Fuel & Smoke</h2>
+            
+            <h3>Charcoal Options</h3>
+            <ul>
+                <li><strong>Lump Charcoal:</strong> Pure wood, burns hot and clean, irregular sizes</li>
+                <li><strong>Briquettes:</strong> Uniform size, longer burn, contains binders</li>
+            </ul>
+            
+            <h3>Wood for Smoking</h3>
+            <ul>
+                <li><strong>Hickory:</strong> Strong, bacon-like (pork, beef)</li>
+                <li><strong>Mesquite:</strong> Intense, earthy (beef, game)</li>
+                <li><strong>Apple:</strong> Mild, sweet (pork, poultry)</li>
+                <li><strong>Cherry:</strong> Mild, fruity (poultry, pork)</li>
+                <li><strong>Oak:</strong> Medium, versatile (everything)</li>
+                <li><strong>Pecan:</strong> Rich, nutty (pork, poultry)</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🧴 Nice-to-Have Items</h2>
+            <ul>
+                <li>Rib rack for standing ribs vertically</li>
+                <li>Grill light for night cooking</li>
+                <li>Grill cover for protection</li>
+                <li>Smoking box for wood chips</li>
+                <li>Spray bottle for spritzing meat</li>
+                <li>Aluminum foil (heavy duty)</li>
+                <li>Butcher paper for wrapping</li>
+                <li>Fire extinguisher (safety first!)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="techniques" class="content-section">
+        <div class="card">
+            <h2>🎯 Heat Zones</h2>
+            
+            <h3>Two-Zone Setup (Most Important!)</h3>
+            <p>Create direct and indirect heat zones in your grill:</p>
+            <ul>
+                <li><strong>Direct Zone:</strong> Coals/burners on, for searing</li>
+                <li><strong>Indirect Zone:</strong> No coals/burners off, for slow cooking</li>
+            </ul>
+            <p>This setup lets you sear then move food away from direct heat to finish cooking without burning.</p>
+        </div>
+
+        <div class="card">
+            <h2>🌡️ Temperature Control</h2>
+            
+            <h3>For Charcoal BBQ</h3>
+            <ul>
+                <li><strong>More Heat:</strong> Open vents, add more coals</li>
+                <li><strong>Less Heat:</strong> Close vents partially, spread coals apart</li>
+                <li><strong>Maintain:</strong> Add 5-10 briquettes every 30-45 min</li>
+            </ul>
+            
+            <h3>For Gas BBQ</h3>
+            <ul>
+                <li>Use burner controls for precise temperature</li>
+                <li>Leave one burner off for indirect zone</li>
+                <li>Preheat 10-15 minutes before cooking</li>
+            </ul>
+            
+            <div class="tip-box">
+                <strong>💡 Target Temps:</strong> Low & slow = 107-121°C, Medium = 135-163°C, High heat = 204-260°C
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💨 Managing Smoke</h2>
+            <ul>
+                <li><strong>Thin Blue Smoke:</strong> Good! Light, clean smoke flavor</li>
+                <li><strong>White Billowing Smoke:</strong> Bad! Creates bitter, sooty taste</li>
+                <li><strong>No Smoke:</strong> You're grilling, not smoking</li>
+            </ul>
+            
+            <p><strong>How to Add Smoke:</strong></p>
+            <ul>
+                <li>Soak wood chips 30 min, wrap in foil with holes</li>
+                <li>Place wood chunks directly on coals</li>
+                <li>Use smoking box for gas grills</li>
+                <li>Don't over-smoke: 1-2 hours is usually enough</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🥩 The BBQ Process</h2>
+            
+            <h3>1. Prep Your Meat</h3>
+            <ul>
+                <li>Bring meat to room temp (30-60 min)</li>
+                <li>Pat dry with paper towels</li>
+                <li>Apply rub or marinade</li>
+                <li>Trim excess fat (leave 1/4 inch)</li>
+            </ul>
+            
+            <h3>2. Setup Your Grill</h3>
+            <ul>
+                <li>Create two-zone fire</li>
+                <li>Preheat to target temperature</li>
+                <li>Add wood for smoke</li>
+                <li>Place drip pan under indirect zone</li>
+            </ul>
+            
+            <h3>3. Cook</h3>
+            <ul>
+                <li>Place meat on indirect side</li>
+                <li>Keep lid closed as much as possible</li>
+                <li>Maintain steady temperature</li>
+                <li>Use meat thermometer, not time</li>
+            </ul>
+            
+            <h3>4. Rest</h3>
+            <ul>
+                <li>Remove at target temp (see Temps tab)</li>
+                <li>Tent with foil (don't wrap tight)</li>
+                <li>Rest 10-30 min depending on size</li>
+                <li>Slice against the grain</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🎓 Advanced Techniques</h2>
+            
+            <h3>The Texas Crutch</h3>
+            <p>Wrap meat in foil or butcher paper when it hits the "stall" (usually 66-77°C). Speeds cooking and keeps meat moist.</p>
+            
+            <h3>Reverse Sear</h3>
+            <p>Cook meat low and slow first, then sear at high heat at the end. Perfect for thick steaks.</p>
+            
+            <h3>Spritzing</h3>
+            <p>Spray meat with apple juice, water, or beer every hour to keep surface moist and build bark.</p>
+            
+            <h3>Mopping</h3>
+            <p>Brush on thin sauce periodically during cooking. Different from thick finishing sauce.</p>
+        </div>
+
+        <div class="card">
+            <h2>⚠️ Common Mistakes</h2>
+            <ul>
+                <li>❌ Opening lid too often (loses heat and smoke)</li>
+                <li>❌ Not using a thermometer (guessing doneness)</li>
+                <li>❌ Cooking straight from fridge (uneven cooking)</li>
+                <li>❌ Cutting meat immediately (loses juices)</li>
+                <li>❌ Using too much smoke (bitter taste)</li>
+                <li>❌ Flipping meat too often (doesn't develop crust)</li>
+                <li>❌ Pressing down on meat (squeezes out juices)</li>
+                <li>❌ Not cleaning grill (affects flavor)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="recipes" class="content-section">
+        <div class="recipe-card">
+            <div class="recipe-header">
+                <h2>🍗 BBQ Chicken Quarters</h2>
+                <span class="difficulty">Easy</span>
+            </div>
+            <p><strong>Time:</strong> 1.5-2 hours | <strong>Temp:</strong> 135°C</p>
+            
+            <h3>Ingredients</h3>
+            <ul>
+                <li>4 chicken leg quarters</li>
+                <li>2 tbsp olive oil</li>
+                <li>BBQ rub of choice</li>
+                <li>BBQ sauce (optional)</li>
+            </ul>
+            
+            <h3>Steps</h3>
+            <ol>
+                <li>Pat chicken dry, coat with oil</li>
+                <li>Apply rub generously</li>
+                <li>Setup grill for 135°C indirect heat</li>
+                <li>Place chicken skin-side up on indirect side</li>
+                <li>Cook until internal temp hits 79°C (1.5-2 hrs)</li>
+                <li>Brush with sauce last 15 min (optional)</li>
+                <li>Rest 10 minutes, serve</li>
+            </ol>
+        </div>
+
+        <div class="recipe-card">
+            <div class="recipe-header">
+                <h2>🍖 Baby Back Ribs</h2>
+                <span class="difficulty medium">Medium</span>
+            </div>
+            <p><strong>Time:</strong> 4-5 hours | <strong>Temp:</strong> 107-121°C</p>
+            
+            <h3>Ingredients</h3>
+            <ul>
+                <li>2 racks baby back ribs</li>
+                <li>Yellow mustard (binder)</li>
+                <li>Rib rub</li>
+                <li>Apple juice (for spritz)</li>
+                <li>BBQ sauce</li>
+            </ul>
+            
+            <h3>Steps</h3>
+            <ol>
+                <li>Remove membrane from bone side of ribs</li>
+                <li>Coat with mustard, apply rub</li>
+                <li>Setup grill for 107-121°C, add wood chunks</li>
+                <li>Place ribs bone-side down on indirect side</li>
+                <li>Spritz with apple juice every hour</li>
+                <li>Cook until meat pulls back from bones (4-5 hrs)</li>
+                <li>Brush with sauce last 30 minutes</li>
+                <li>Internal temp should be 91-95°C</li>
+                <li>Rest 10 min, cut between bones</li>
+            </ol>
+            
+            <div class="tip-box">
+                <strong>💡 The Bend Test:</strong> Pick up ribs with tongs. If they bend and crack slightly, they're done!
+            </div>
+        </div>
+
+        <div class="recipe-card">
+            <div class="recipe-header">
+                <h2>🥩 Simple Steaks</h2>
+                <span class="difficulty">Easy</span>
+            </div>
+            <p><strong>Time:</strong> 30-45 min | <strong>Temp:</strong> High heat then medium</p>
+            
+            <h3>Ingredients</h3>
+            <ul>
+                <li>2 ribeye or strip steaks (1-1.5" thick)</li>
+                <li>Salt and pepper</li>
+                <li>Butter (optional)</li>
+            </ul>
+            
+            <h3>Steps</h3>
+            <ol>
+                <li>Bring steaks to room temp (30 min)</li>
+                <li>Pat dry, season generously with salt & pepper</li>
+                <li>Preheat grill to high (232-260°C)</li>
+                <li>Sear 2-3 min per side over direct heat</li>
+                <li>Move to indirect side, cook to 52°C for medium-rare</li>
+                <li>Rest 10 minutes with butter on top</li>
+                <li>Slice and serve</li>
+            </ol>
+        </div>
+
+        <div class="recipe-card">
+            <div class="recipe-header">
+                <h2>🐷 Pulled Pork</h2>
+                <span class="difficulty hard">Advanced</span>
+            </div>
+            <p><strong>Time:</strong> 10-14 hours | <strong>Temp:</strong> 107-121°C</p>
+            
+            <h3>Ingredients</h3>
+            <ul>
+                <li>8-10 lb pork shoulder (bone-in)</li>
+                <li>Pork rub</li>
+                <li>Apple juice (for spritz)</li>
+                <li>BBQ sauce</li>
+            </ul>
+            
+            <h3>Steps</h3>
+            <ol>
+                <li>Trim fat cap to 1/4 inch</li>
+                <li>Apply rub all over, let sit 1 hour</li>
+                <li>Setup smoker for 107-121°C, add wood</li>
+                <li>Place pork fat-side up</li>
+                <li>Smoke 5-6 hours until bark forms</li>
+                <li>Wrap in foil or paper at 74°C (Texas crutch)</li>
+                <li>Continue cooking until 95°C (4-6 more hours)</li>
+                <li>Rest wrapped for 1-2 hours</li>
+                <li>Pull meat apart, mix with juices</li>
+                <li>Add sauce to taste</li>
+            </ol>
+            
+            <div class="warning-box">
+                <strong>⚠️ The Stall:</strong> Temp will plateau at 66-77°C for hours. This is normal! Wrapping helps push through.
+            </div>
+        </div>
+
+        <div class="recipe-card">
+            <div class="recipe-header">
+                <h2>🌭 Hot Dogs & Burgers</h2>
+                <span class="difficulty">Easy</span>
+            </div>
+            <p><strong>Time:</strong> 15-20 min | <strong>Temp:</strong> Medium-high</p>
+            
+            <h3>Hot Dogs</h3>
+            <ol>
+                <li>Setup grill for direct medium heat</li>
+                <li>Place hot dogs on grill</li>
+                <li>Turn every 2 min until browned (8-10 min total)</li>
+                <li>Toast buns on grill last minute</li>
+            </ol>
+            
+            <h3>Burgers</h3>
+            <ol>
+                <li>Form patties 3/4" thick, dimple center</li>
+                <li>Season with salt & pepper</li>
+                <li>Grill over medium-high direct heat</li>
+                <li>Flip once at 4 min, cook to 71°C</li>
+                <li>Add cheese last minute, close lid to melt</li>
+                <li>Rest 2 min, serve</li>
+            </ol>
+        </div>
+    </div>
+
+    <div id="temps" class="content-section">
+        <div class="card">
+            <h2>🌡️ Safe Internal Temperatures</h2>
+            <p><strong>Always use a thermometer! Color is not a reliable indicator.</strong></p>
+            
+            <div class="temp-guide">
+                <div class="temp-item">
+                    <div>🐔 Chicken/Turkey</div>
+                    <div class="temp-value">74°C</div>
+                    <small>All parts</small>
+                </div>
+                <div class="temp-item">
+                    <div>🐷 Pork Chops</div>
+                    <div class="temp-value">63°C</div>
+                    <small>Medium, rest 3 min</small>
+                </div>
+                <div class="temp-item">
+                    <div>🐖 Pulled Pork</div>
+                    <div class="temp-value">95°C</div>
+                    <small>Fall-apart tender</small>
+                </div>
+                <div class="temp-item">
+                    <div>🍖 Ribs</div>
+                    <div class="temp-value">91-95°C</div>
+                    <small>Tender, not dry</small>
+                </div>
+                <div class="temp-item">
+                    <div>🥩 Beef Rare</div>
+                    <div class="temp-value">52°C</div>
+                    <small>Cool red center</small>
+                </div>
+                <div class="temp-item">
+                    <div>🥩 Medium-Rare</div>
+                    <div class="temp-value">57°C</div>
+                    <small>Warm red center</small>
+                </div>
+                <div class="temp-item">
+                    <div>🥩 Medium</div>
+                    <div class="temp-value">63°C</div>
+                    <small>Warm pink center</small>
+                </div>
+                <div class="temp-item">
+                    <div>🥩 Well Done</div>
+                    <div class="temp-value">71°C</div>
+                    <small>No pink</small>
+                </div>
+                <div class="temp-item">
+                    <div>🥓 Brisket</div>
+                    <div class="temp-value">95°C</div>
+                    <small>Sliceable tender</small>
+                </div>
+                <div class="temp-item">
+                    <div>🍔 Ground Beef</div>
+                    <div class="temp-value">71°C</div>
+                    <small>Burgers, meatloaf</small>
+                </div>
+                <div class="temp-item">
+                    <div>🦆 Duck</div>
+                    <div class="temp-value">74°C</div>
+                    <small>Breast meat</small>
+                </div>
+                <div class="temp-item">
+                    <div>🐟 Fish</div>
+                    <div class="temp-value">63°C</div>
+                    <small>Flakes easily</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📊 Cooking Time Estimates</h2>
+            <p><strong>Note:</strong> These are estimates. Always use temperature, not time!</p>
+            
+            <h3>At 107-121°C (Low & Slow)</h3>
+            <ul>
+                <li><strong>Pork Shoulder:</strong> 1.5-2 hours per pound</li>
+                <li><strong>Brisket:</strong> 1-1.5 hours per pound</li>
+                <li><strong>Baby Back Ribs:</strong> 4-5 hours</li>
+                <li><strong>Spare Ribs:</strong> 5-6 hours</li>
+                <li><strong>Whole Chicken:</strong> 3-4 hours</li>
+                <li><strong>Turkey (12-14 lbs):</strong> 5-6 hours</li>
+            </ul>
+            
+            <h3>At 135-163°C (Medium)</h3>
+            <ul>
+                <li><strong>Chicken Thighs:</strong> 45-60 minutes</li>
+                <li><strong>Chicken Quarters:</strong> 1.5-2 hours</li>
+                <li><strong>Pork Chops (1"):</strong> 20-25 minutes</li>
+                <li><strong>Baby Back Ribs:</strong> 3-4 hours</li>
+            </ul>
+            
+            <h3>At 204-260°C (High/Grilling)</h3>
+            <ul>
+                <li><strong>Steaks (1"):</strong> 8-12 minutes total</li>
+                <li><strong>Burgers:</strong> 8-10 minutes</li>
+                <li><strong>Hot Dogs:</strong> 8-10 minutes</li>
+                <li><strong>Chicken Breasts:</strong> 15-20 minutes</li>
+                <li><strong>Kabobs:</strong> 10-15 minutes</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🔥 Resting Times</h2>
+            <p>Always rest meat after cooking to redistribute juices:</p>
+            <ul>
+                <li><strong>Steaks & Chops:</strong> 5-10 minutes</li>
+                <li><strong>Chicken Pieces:</strong> 10 minutes</li>
+                <li><strong>Whole Chicken:</strong> 15-20 minutes</li>
+                <li><strong>Ribs:</strong> 10-15 minutes</li>
+                <li><strong>Brisket:</strong> 30-60 minutes</li>
+                <li><strong>Pork Shoulder:</strong> 1-2 hours</li>
+            </ul>
+            <div class="tip-box">
+                <strong>💡 Tip:</strong> Tent loosely with foil, don't wrap tight. Meat continues cooking 3-6°C during rest!
+            </div>
+        </div>
+    </div>
+
+    <div id="tips" class="content-section">
+        <div class="card">
+            <h2>💡 Pro Tips for Success</h2>
+            
+            <h3>Temperature Control</h3>
+            <ul>
+                <li>Invest in a good thermometer - it's your most important tool</li>
+                <li>Check multiple spots in thick cuts of meat</li>
+                <li>Keep the lid closed - every peek costs you heat and time</li>
+                <li>Add coals before you need them, not when temp drops</li>
+                <li>Use a water pan for moisture and temperature stability</li>
+            </ul>
+            
+            <h3>Meat Preparation</h3>
+            <ul>
+                <li>Pat meat completely dry before seasoning for better bark</li>
+                <li>Let meat come to room temp 30-60 min before cooking</li>
+                <li>Apply rub at least 30 min before cooking (overnight is better)</li>
+                <li>Use a binder (mustard, oil) to help rub stick</li>
+                <li>Always slice against the grain for tender bites</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🎯 Flavor Boosters</h2>
+            
+            <h3>Build Better Bark</h3>
+            <ul>
+                <li>Dry surface = better bark (pat meat dry!)</li>
+                <li>Sugar in rub helps create crust</li>
+                <li>Spritz with liquid every hour (apple juice, water, beer)</li>
+                <li>Don't wrap too early - let bark form first</li>
+                <li>Use paper instead of foil to maintain bark texture</li>
+            </ul>
+            
+            <h3>Smoke Like a Pro</h3>
+            <ul>
+                <li>Less is more - over-smoking makes bitter meat</li>
+                <li>Only smoke first 2-3 hours, then just maintain heat</li>
+                <li>Match wood to meat: mild woods for poultry, strong for beef</li>
+                <li>Soak chips 30 min, but don't soak chunks</li>
+                <li>Look for thin blue smoke, not thick white clouds</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🧪 Troubleshooting Common Issues</h2>
+            
+            <h3>Meat is Dry</h3>
+            <ul>
+                <li>You cooked it too hot or too long</li>
+                <li>You didn't let it rest before cutting</li>
+                <li>Try wrapping in foil/paper during cooking</li>
+                <li>Add a water pan to your grill</li>
+                <li>Choose fattier cuts (like pork shoulder vs loin)</li>
+            </ul>
+            
+            <h3>Meat is Tough</h3>
+            <ul>
+                <li>Low-and-slow cuts need to reach 195-205°F</li>
+                <li>You're slicing with the grain instead of against it</li>
+                <li>Some cuts need even longer cooking time</li>
+                <li>Wrap it and keep cooking until probe-tender</li>
+            </ul>
+            
+            <h3>No Smoke Ring</h3>
+            <ul>
+                <li>This is just cosmetic - doesn't affect flavor!</li>
+                <li>Forms in first few hours when meat is cold</li>
+                <li>Electric and gas grills produce less smoke ring</li>
+                <li>Don't worry about it, focus on taste</li>
+            </ul>
+            
+            <h3>Temperature Won't Rise (The Stall)</h3>
+            <ul>
+                <li>Normal for large cuts around 66-77°C</li>
+                <li>Caused by evaporative cooling</li>
+                <li>Can last 4-6 hours - be patient!</li>
+                <li>Wrap in foil/paper to push through faster</li>
+                <li>Or just wait it out for better bark</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🛡️ Safety First</h2>
+            
+            <h3>Fire Safety</h3>
+            <ul>
+                <li>Keep fire extinguisher nearby</li>
+                <li>Never grill indoors or in enclosed spaces</li>
+                <li>Keep grill 10+ feet from structures</li>
+                <li>Never leave grill unattended</li>
+                <li>Let coals cool completely before disposing</li>
+                <li>Check for gas leaks with soap and water</li>
+            </ul>
+            
+            <h3>Food Safety</h3>
+            <ul>
+                <li>Never partially cook meat and finish later</li>
+                <li>Keep raw and cooked meat separate</li>
+                <li>Use different plates for raw and cooked meat</li>
+                <li>Refrigerate leftovers within 2 hours</li>
+                <li>When in doubt, throw it out</li>
+                <li>Wash hands frequently when handling raw meat</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🧹 Cleaning & Maintenance</h2>
+            
+            <h3>After Each Cook</h3>
+            <ul>
+                <li>Burn off residue at high heat for 10-15 min</li>
+                <li>Brush grates while still warm</li>
+                <li>Empty drip pan and ash catcher</li>
+                <li>Wipe down exterior with damp cloth</li>
+            </ul>
+            
+            <h3>Monthly Deep Clean</h3>
+            <ul>
+                <li>Remove and scrub all grates thoroughly</li>
+                <li>Clean inside of lid and chamber</li>
+                <li>Check burners for clogs (gas grills)</li>
+                <li>Inspect and clean vents</li>
+                <li>Check for rust and treat if needed</li>
+                <li>Oil grates after cleaning to prevent rust</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>📝 Shopping List for Beginners</h2>
+            
+            <h3>Essential Tools ($100-150)</h3>
+            <ul class="checklist">
+                <li>Instant-read thermometer ($25-40)</li>
+                <li>Long tongs ($10-15)</li>
+                <li>Grill brush ($10-15)</li>
+                <li>Chimney starter ($15-25)</li>
+                <li>Heat-resistant gloves ($15-25)</li>
+                <li>Aluminum drip pans ($5-10)</li>
+            </ul>
+            
+            <h3>First Supplies ($30-50)</h3>
+            <ul class="checklist">
+                <li>Charcoal or propane</li>
+                <li>Wood chips or chunks</li>
+                <li>Basic BBQ rub</li>
+                <li>BBQ sauce</li>
+                <li>Heavy duty aluminum foil</li>
+                <li>Spray bottle</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🌟 Expert-Level Tips</h2>
+            
+            <div class="tip-box">
+                <strong>💡 The Bend Test:</strong> For ribs, pick them up with tongs in the middle. If they bend and the surface cracks slightly, they're done!
+            </div>
+            
+            <div class="tip-box">
+                <strong>💡 The Poke Test:</strong> For brisket and pork shoulder, poke with a probe or skewer. It should slide in like butter when done.
+            </div>
+            
+            <div class="tip-box">
+                <strong>💡 The Jiggle Test:</strong> For chicken, grab the leg and jiggle it. If it moves freely in the socket, it's done!
+            </div>
+            
+            <div class="tip-box">
+                <strong>💡 Sauce Timing:</strong> Apply thick BBQ sauce only in the last 15-30 minutes. Sugar burns easily and will turn bitter.
+            </div>
+            
+            <div class="tip-box">
+                <strong>💡 Carryover Cooking:</strong> Remove meat 3-6°C below target temp. It continues cooking during rest period.
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎓 Ready to Level Up?</h2>
+            
+            <h3>Try These Next</h3>
+            <ul>
+                <li>Experiment with different wood combinations</li>
+                <li>Make your own rubs and sauces from scratch</li>
+                <li>Try reverse searing thick steaks</li>
+                <li>Smoke a whole brisket (12+ hours!)</li>
+                <li>Make burnt ends from brisket point</li>
+                <li>Try competition-style ribs with the 3-2-1 method</li>
+                <li>Smoke a whole turkey for holidays</li>
+                <li>Make your own bacon or sausages</li>
+            </ul>
+            
+            <div class="tip-box">
+                <strong>💡 Remember:</strong> BBQ is as much art as science. Keep notes on what works, learn from mistakes, and most importantly - have fun and enjoy the process!
+            </div>
+        </div>
+
+        <div class
